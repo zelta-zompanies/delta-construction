@@ -7,12 +7,18 @@ SITE=ROOT/'dist'
 errors=[]
 # Exact historical quotation blocks and registered legal name are not rebrand copy.
 LEGACY_TEXT = [
+    "<p>901 Delta Consulting, LLC, doing business as Creed Construction</p>",
     "\"legalName\": \"901 Delta Consulting, LLC\"",
     "<p class=\"testimonial-quote\">\"I've worked with Delta Construction on my last 4–5 renovations and they all have very quality work and transparent pricing. Highly recommend!\"</p>",
     "<p class=\"testimonial-quote\">\"I am an out of state investor who needs good communication, honesty and trust. I have found this in Lawson and his company Delta Construction. They are very responsive and quick — it is nice to know I have them on my side.\"</p>",
     "<p class=\"testimonial-quote\">\"As an out of state investor, it can be difficult to find a good contractor that follows through AND has good communication. I've been very happy with Delta Construction — Lawson has met my needs and has been GREAT to work with!\"</p>",
     "<blockquote class=\"cs-quote\">\n          <p>&ldquo;My only go-to. Extremely quick, responsive, professional. Very strongly recommend Delta.&rdquo;</p>\n          <cite>Alex Kernus &mdash; 5-star Google review</cite>\n        </blockquote>"
 ]
+
+POLICIES = {
+    'privacy-policy.html': 'Privacy Policy',
+    'terms-and-conditions.html': 'Terms &amp; Conditions',
+}
 
 class Page(HTMLParser):
     def __init__(self):super().__init__();self.refs=[];self.forms=[];self.ids=[]
@@ -24,6 +30,12 @@ class Page(HTMLParser):
         if tag=='form':self.forms.append(d)
 for p in SITE.glob('*.html'):
     s=p.read_text(encoding='utf-8');doc=Page();doc.feed(s)
+    footer=s.partition('<footer class="site-footer">')[2].partition('</footer>')[0]
+    for path,title in POLICIES.items():
+        if f'<a href="/{path}">{title}</a>' not in footer:
+            errors.append(f'{p.name}: missing footer link to {path}')
+        if p.name==path and (f'<title>{title}</title>' not in s or f'<h1>{title}</h1>' not in s):
+            errors.append(f'{p.name}: incorrect policy title')
     if len(doc.ids)!=len(set(doc.ids)):errors.append(f'{p.name}: duplicate IDs')
     for ref in doc.refs:
         u=urlsplit(ref)
@@ -49,6 +61,6 @@ for css in SITE.glob('*.css'):
 config=tomllib.loads((ROOT/'netlify.toml').read_text(encoding='utf-8'));assert config['build']['publish']=='dist'
 assert not (SITE/'assets/about/delta-means-change.png').exists()
 assert not (SITE/'assets/logo/creed').exists()
-assert len(list(SITE.glob('*.html')))==12
+assert len(list(SITE.glob('*.html')))==14
 if errors:raise SystemExit('\n'.join(errors))
-print('PASS: 12 pages, local references, JSON-LD, retired-brand sweep, static forms, draft noindex, build exclusions and config')
+print('PASS: 14 pages, policy titles and links, local references, JSON-LD, retired-brand sweep, static forms, draft noindex, build exclusions and config')
