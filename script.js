@@ -333,7 +333,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const projectName = (pair) => pair.project.replace(/\s*-\s*Project\s+\d+$/i, "");
     let projects = [], pairs;
     try {
-      const response = await fetch("assets/lsa-approved/pairs.json?v=work-gallery-4");
+      const response = await fetch("assets/lsa-approved/pairs.json?v=work-gallery-5");
       if (!response.ok) throw new Error("Gallery unavailable");
       const data = await response.json();
       pairs = data.pairs;
@@ -460,6 +460,7 @@ document.addEventListener("DOMContentLoaded", () => {
       return entry.url;
     };
     const storyTitles = {
+      "warfield-house-renovation.html": "The Warfield House",
       "six-room-home-renovation.html": "Six Rooms, One Home",
       "full-interior-transformation.html": "Eight Rooms, One Standard",
     };

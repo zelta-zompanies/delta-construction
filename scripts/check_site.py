@@ -61,6 +61,17 @@ for css in SITE.glob('*.css'):
 config=tomllib.loads((ROOT/'netlify.toml').read_text(encoding='utf-8'));assert config['build']['publish']=='dist'
 assert not (SITE/'assets/about/delta-means-change.png').exists()
 assert not (SITE/'assets/logo/creed').exists()
-assert len(list(SITE.glob('*.html')))==14
+assert len(list(SITE.glob('*.html')))==15
+gallery=json.loads((SITE/'assets/lsa-approved/pairs.json').read_text(encoding='utf-8'))
+stories={project['id']:project['publishedStory'] for project in gallery['projects']}
+for pair in gallery['pairs']:
+    story=pair.get('story')
+    if story and (stories.get(pair['projectId'])!=story or not (SITE/story).is_file()):
+        errors.append(f"{pair['id']}: invalid gallery story {story}")
+warfield=[p for p in gallery['pairs'] if p.get('story')=='warfield-house-renovation.html']
+assert len(warfield)==10
+tour=(SITE/'warfield-house-renovation.html').read_text(encoding='utf-8')
+for pair in warfield:
+    assert all(pair[side] in tour for side in ('before','after')), pair['id']
 if errors:raise SystemExit('\n'.join(errors))
-print('PASS: 14 pages, policy titles and links, local references, JSON-LD, retired-brand sweep, static forms, draft noindex, build exclusions and config')
+print('PASS: 15 pages, gallery stories, Warfield photo pairs, policy titles and links, local references, JSON-LD, retired-brand sweep, static forms, draft noindex, build exclusions and config')

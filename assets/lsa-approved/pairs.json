@@ -537,7 +537,7 @@
     },
     {
       "id": "comparison-18",
-      "project": "Interior and Exterior Renovation - Project 08",
+      "project": "Warfield House - Project 08",
       "title": "Front Room",
       "dimensions": {
         "before": [
@@ -564,11 +564,12 @@
           "height": 270
         }
       },
-      "projectId": "project-08"
+      "projectId": "project-08",
+      "story": "warfield-house-renovation.html"
     },
     {
       "id": "comparison-19",
-      "project": "Interior and Exterior Renovation - Project 08",
+      "project": "Warfield House - Project 08",
       "title": "Kitchen Layout",
       "dimensions": {
         "before": [
@@ -595,11 +596,12 @@
           "height": 270
         }
       },
-      "projectId": "project-08"
+      "projectId": "project-08",
+      "story": "warfield-house-renovation.html"
     },
     {
       "id": "comparison-20",
-      "project": "Interior and Exterior Renovation - Project 08",
+      "project": "Warfield House - Project 08",
       "title": "Kitchen Sink Wall",
       "dimensions": {
         "before": [
@@ -626,11 +628,12 @@
           "height": 270
         }
       },
-      "projectId": "project-08"
+      "projectId": "project-08",
+      "story": "warfield-house-renovation.html"
     },
     {
       "id": "comparison-21",
-      "project": "Interior and Exterior Renovation - Project 08",
+      "project": "Warfield House - Project 08",
       "title": "Living Room",
       "dimensions": {
         "before": [
@@ -657,11 +660,12 @@
           "height": 270
         }
       },
-      "projectId": "project-08"
+      "projectId": "project-08",
+      "story": "warfield-house-renovation.html"
     },
     {
       "id": "comparison-22",
-      "project": "Interior and Exterior Renovation - Project 08",
+      "project": "Warfield House - Project 08",
       "title": "Clerestory Bedroom",
       "dimensions": {
         "before": [
@@ -688,11 +692,12 @@
           "height": 270
         }
       },
-      "projectId": "project-08"
+      "projectId": "project-08",
+      "story": "warfield-house-renovation.html"
     },
     {
       "id": "comparison-23",
-      "project": "Interior and Exterior Renovation - Project 08",
+      "project": "Warfield House - Project 08",
       "title": "Ensuite Bathroom",
       "dimensions": {
         "before": [
@@ -719,11 +724,12 @@
           "height": 360
         }
       },
-      "projectId": "project-08"
+      "projectId": "project-08",
+      "story": "warfield-house-renovation.html"
     },
     {
       "id": "comparison-24",
-      "project": "Interior and Exterior Renovation - Project 08",
+      "project": "Warfield House - Project 08",
       "title": "Exterior Brickwork",
       "dimensions": {
         "before": [
@@ -750,11 +756,12 @@
           "height": 270
         }
       },
-      "projectId": "project-08"
+      "projectId": "project-08",
+      "story": "warfield-house-renovation.html"
     },
     {
       "id": "comparison-25",
-      "project": "Interior and Exterior Renovation - Project 08",
+      "project": "Warfield House - Project 08",
       "title": "Hall Bathroom",
       "dimensions": {
         "before": [
@@ -781,11 +788,12 @@
           "height": 360
         }
       },
-      "projectId": "project-08"
+      "projectId": "project-08",
+      "story": "warfield-house-renovation.html"
     },
     {
       "id": "comparison-26",
-      "project": "Rear Exterior Refresh - Project 10",
+      "project": "Warfield House - Project 08",
       "title": "Rear Exterior",
       "dimensions": {
         "before": [
@@ -810,9 +818,10 @@
           "height": 360
         }
       },
-      "projectId": "project-10",
+      "projectId": "project-08",
       "before": "assets/lsa-approved/comparison-26-before.jpg",
-      "after": "assets/lsa-approved/comparison-26-after.jpg"
+      "after": "assets/lsa-approved/comparison-26-after.jpg",
+      "story": "warfield-house-renovation.html"
     },
     {
       "id": "comparison-27",
@@ -847,7 +856,7 @@
     },
     {
       "id": "comparison-28",
-      "project": "Front Exterior Refresh - Project 12",
+      "project": "Warfield House - Project 08",
       "title": "Front Exterior",
       "dimensions": {
         "before": [
@@ -872,9 +881,10 @@
           "height": 360
         }
       },
-      "projectId": "project-12",
+      "projectId": "project-08",
       "before": "assets/lsa-approved/comparison-28-before.webp",
-      "after": "assets/lsa-approved/comparison-28-after.webp"
+      "after": "assets/lsa-approved/comparison-28-after.webp",
+      "story": "warfield-house-renovation.html"
     },
     {
       "id": "comparison-29",
@@ -953,8 +963,8 @@
     },
     {
       "id": "project-08",
-      "name": "Interior and Exterior Renovation - Project 08",
-      "publishedStory": null,
+      "name": "Warfield House - Project 08",
+      "publishedStory": "warfield-house-renovation.html",
       "publishedCostStory": null
     },
     {
@@ -964,20 +974,8 @@
       "publishedCostStory": null
     },
     {
-      "id": "project-10",
-      "name": "Rear Exterior Refresh - Project 10",
-      "publishedStory": null,
-      "publishedCostStory": null
-    },
-    {
       "id": "project-11",
       "name": "Kitchen Refresh - Project 11",
-      "publishedStory": null,
-      "publishedCostStory": null
-    },
-    {
-      "id": "project-12",
-      "name": "Front Exterior Refresh - Project 12",
       "publishedStory": null,
       "publishedCostStory": null
     },
