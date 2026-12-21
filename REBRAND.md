@@ -31,9 +31,19 @@ checks, Netlify config). Where both changed a file, the local version was kept.
 ## Remaining follow-ups
 - Placeholder copy from the literal Delta-to-Creed text swap still needs
   rewriting in the redesign.
-- Confirm the Netlify project, its domains/TLS, and form notification
-  recipients. Then run one authorized live form test.
-- Add a Search Console property for creedconstructionco.com.
+- Check the next genuine quote and contact submissions for one notification
+  each. The subject is set in the one all-forms Netlify notification. Adding
+  a form field named `subject` would override that setting.
+- Track page indexing in the verified https://creedconstructionco.com/
+  Search Console property. Preserve existing canonical paths in the sitemap.
+
+## Campaign attribution
+Use Google Ads auto-tagging for ad clicks. For links you control, use a
+source and medium pair and a fixed campaign label from `measurement.js`.
+For example, the Business Profile website link can use
+`?utm_source=google&utm_medium=organic&utm_campaign=gbp`. Never put names,
+addresses, search terms or other customer information in tracking tags.
+New sources or campaigns should be added to the approved lists and tested.
 
 ## Build and checks
 Netlify runs `python3 scripts/build_site.py` and publishes `dist/` (ignored by
@@ -43,5 +53,6 @@ Git). Don't publish the repo root: it holds source material the build leaves out
 python scripts/build_site.py
 python scripts/check_site.py
 node scripts/check_form_handlers.js
+node scripts/check_attribution.js
 node --check script.js && node --check measurement.js && node --check ads-tracking.js
 ```

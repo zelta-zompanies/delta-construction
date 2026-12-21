@@ -2,6 +2,7 @@ from pathlib import Path
 from urllib.parse import urlsplit, unquote
 import json,re,tomllib
 from html.parser import HTMLParser
+from xml.etree import ElementTree
 ROOT=Path(__file__).resolve().parent.parent
 SITE=ROOT/'dist'
 errors=[]
@@ -21,18 +22,29 @@ POLICIES = {
 }
 
 class Page(HTMLParser):
-    def __init__(self):super().__init__();self.refs=[];self.forms=[];self.ids=[]
+    def __init__(self):
+        super().__init__()
+        self.refs=[];self.forms=[];self.ids=[];self.canonicals=[];self.social=[]
     def handle_starttag(self,tag,attrs):
         d=dict(attrs)
+        if tag=='link' and d.get('rel')=='canonical':self.canonicals.append(d.get('href'))
+        if tag=='meta' and d.get('property')=='og:url':self.social.append(d.get('content'))
         if 'id' in d:self.ids.append(d['id'])
         for key in ('href','src','data-src'):
             if d.get(key):self.refs.append(d[key])
         if tag=='form':self.forms.append(d)
+expected_urls=set()
 for p in SITE.glob('*.html'):
     s=p.read_text(encoding='utf-8');doc=Page();doc.feed(s)
+    if p.name not in ('404.html', 'draft-bathroom-renovation-cost.html'):
+        slug=p.stem if p.name in POLICIES or p.stem=='warfield-house-renovation' else p.name
+        url='https://creedconstructionco.com/' + ('' if p.stem=='index' else slug)
+        expected_urls.add(url)
+        if doc.canonicals!=[url] or (doc.social and doc.social!=[url]):
+            errors.append(f'{p.name}: expected canonical and social URL {url}')
     footer=s.partition('<footer class="site-footer">')[2].partition('</footer>')[0]
     for path,title in POLICIES.items():
-        if f'<a href="/{path}">{title}</a>' not in footer:
+        if f'<a href="/{Path(path).stem}">{title}</a>' not in footer:
             errors.append(f'{p.name}: missing footer link to {path}')
         if p.name==path and (f'<title>{title}</title>' not in s or f'<h1>{title}</h1>' not in s):
             errors.append(f'{p.name}: incorrect policy title')
@@ -41,6 +53,7 @@ for p in SITE.glob('*.html'):
         u=urlsplit(ref)
         if u.scheme or u.netloc or not u.path:continue
         target=SITE/unquote(u.path.lstrip('/'))
+        if not target.suffix and not target.exists():target=target.with_suffix('.html')
         if not target.exists():errors.append(f'{p.name}: missing {ref}')
     for data in re.findall(r'<script type="application/ld\+json">(.*?)</script>',s,re.S):json.loads(data)
     # Internal measurement/form identifiers keep the delta name on purpose:
@@ -55,10 +68,14 @@ for p in SITE.glob('*.html'):
         assert form.get('data-netlify')=='true' and form.get('method')=='POST'
         assert 'data-delta-form' in form
     if p.name=='draft-bathroom-renovation-cost.html':assert 'noindex' in s
+locations=[n.text for n in ElementTree.parse(SITE/'sitemap.xml').iterfind('.//{*}loc')]
+if len(locations)!=len(expected_urls) or set(locations)!=expected_urls:
+    errors.append('Sitemap must list each public canonical URL exactly once')
 for css in SITE.glob('*.css'):
     for ref in re.findall(r'url\([\"\']?([^\)\"\']+)',css.read_text(encoding='utf-8')):
         if not urlsplit(ref).scheme and not (SITE/ref).exists():errors.append(f'{css.name}: missing {ref}')
 config=tomllib.loads((ROOT/'netlify.toml').read_text(encoding='utf-8'));assert config['build']['publish']=='dist'
+assert config['build']['processing']['html']['pretty_urls'] is False
 assert not (SITE/'assets/about/delta-means-change.png').exists()
 assert not (SITE/'assets/logo/creed').exists()
 assert len(list(SITE.glob('*.html')))==15

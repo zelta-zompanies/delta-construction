@@ -2,6 +2,11 @@
   command = "python3 scripts/build_site.py"
   publish = "dist"
 
+# Keep internal links consistent with the canonical URLs already indexed.
+# Netlify otherwise rewrites the .html links in our markup after the build.
+[build.processing.html]
+  pretty_urls = false
+
 [[headers]]
   for = "/*"
   [headers.values]

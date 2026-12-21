@@ -101,21 +101,81 @@
   const load = (src) => new Promise((resolve, reject) => {
     const script = document.createElement("script");
     script.src = src; script.async = true;
+    script.referrerPolicy = "no-referrer";
     script.onload = resolve; script.onerror = reject;
     document.head.append(script);
   });
+  // Only site-owned vocabulary can reach Analytics. Extend these lists when
+  // publishing new links. Never accept search terms or arbitrary UTM values.
+  const channels = new Set([
+    "google/cpc", "google/organic", "google/local", "bing/organic", "bing/cpc",
+    "facebook/social", "facebook/paid_social", "facebook/cpc", "instagram/social", "instagram/paid_social",
+    "meta/paid_social", "linkedin/social", "youtube/social", "nextdoor/social",
+  ]);
+  const campaigns = new Set([
+    "gbp", "gbp_website", "google_business_profile", "business_profile", "google_maps",
+    "search", "brand", "smart", "local_services", "memphis", "creed_construction",
+    "home_remodeling", "home_renovation", "kitchen_remodel", "bathroom_remodel",
+    "rental_turns", "investors", "before_and_after", "portfolio", "profile", "social",
+  ]);
+  const referralHosts = new Set([
+    "google.com", "www.google.com", "maps.google.com", "bing.com", "www.bing.com",
+    "duckduckgo.com", "search.yahoo.com", "facebook.com", "www.facebook.com",
+    "m.facebook.com", "l.facebook.com", "lm.facebook.com", "instagram.com",
+    "www.instagram.com", "l.instagram.com", "linkedin.com", "www.linkedin.com",
+    "youtube.com", "www.youtube.com", "m.youtube.com", "nextdoor.com", "www.nextdoor.com",
+    "yelp.com", "www.yelp.com", "m.yelp.com", "www.houzz.com", "www.angi.com",
+    "www.bbb.org", "www.thumbtack.com", "chatgpt.com", "www.perplexity.ai", "search.brave.com",
+  ]);
+  const referralOrigin = () => {
+    if (!document.referrer) return "";
+    try {
+      const ref = new URL(document.referrer);
+      if (ref.protocol === "https:" && !ref.port && !ref.username && !ref.password &&
+          referralHosts.has(ref.hostname)) return ref.origin + "/";
+    } catch { /* Unknown referrals stay blank. */ }
+    return "";
+  };
+  const attribution = (params) => {
+    const safe = new URLSearchParams();
+    const single = (key) => {
+      const values = params.getAll(key);
+      return values.length === 1 ? values[0] : "";
+    };
+    // Leave Google click IDs case-sensitive. Reject duplicates, phone numbers,
+    // email addresses, nested URLs and other non-token text. No extra storage.
+    for (const key of ["gclid", "dclid", "gbraid", "wbraid"]) {
+      const id = single(key);
+      if (/^[A-Za-z0-9_-]{8,256}$/.test(id) && /[a-z]/i.test(id) && /\d/.test(id)) safe.set(key, id);
+    }
+    const gclsrc = single("gclsrc");
+    if (safe.size && ["aw", "aw.ds", "ds"].includes(gclsrc)) safe.set("gclsrc", gclsrc);
+    const label = (key) => single(key).toLowerCase().replace(/[- ]/g, "_");
+    const source = label("utm_source"), medium = label("utm_medium"), campaign = label("utm_campaign");
+    if (channels.has(source + "/" + medium)) {
+      safe.set("utm_source", source);
+      safe.set("utm_medium", medium);
+      if (campaigns.has(campaign)) safe.set("utm_campaign", campaign);
+    }
+    return safe.toString();
+  };
   const start = async () => {
     if (started || draft || hasGpc() || savedOff()) return;
-    // Enhanced measurement can inspect the browser URL independently of
-    // page_location (for example, a ?q= value becomes a search event). This
-    // static site has no query-driven UI. Keep only ad-click identifiers;
-    // preserve anchors used by the gallery and existing navigation.
+    // Enhanced measurement and the Ads linker can inspect the actual URL.
+    // Filter it before loading either tag. Never measure arbitrary 404 paths.
+    let cleanLocation;
     try {
       const url = new URL(location.href);
-      const clickKeys = new Set(["gclid", "gclsrc", "dclid", "gbraid", "wbraid"]);
-      for (const name of [...url.searchParams.keys()]) {
-        if (!clickKeys.has(name)) url.searchParams.delete(name);
-      }
+      const canonical = document.querySelector('link[rel="canonical"]')?.href;
+      if (!canonical) { stop(); return; }
+      const path = new URL(canonical).pathname;
+      const normalize = (p) => p.replace(/\/$/, "").replace(/\.html$/, "").replace(/^\/index$/, "");
+      if (normalize(url.pathname) !== normalize(path)) { stop(); return; }
+      url.search = attribution(url.searchParams);
+      // Only named in-page links and gallery links need fragments in the UI.
+      if (url.hash && !/^#comparison-(?:\d{2}|category-[1-6])$/.test(url.hash) &&
+          !document.getElementById(url.hash.slice(1))) url.hash = "";
+      cleanLocation = url.origin + path + url.search;
       if (url.href !== location.href) history.replaceState(history.state, "", url.href);
     } catch { stop(); return; }
     started = true; active = true;
@@ -128,13 +188,10 @@
     raw("consent", "default", { ad_storage: "granted", analytics_storage: "granted", ad_user_data: "granted", ad_personalization: "denied" });
     raw("set", { ...restrictions, ads_data_redaction: true, url_passthrough: false });
     raw("js", new Date());
-    // Static canonical paths keep arbitrary query/hash and unknown 404 paths out
-    // of page metadata. Google can still read genuine click IDs for its linker.
-    const canonical = document.querySelector('link[rel="canonical"]')?.href;
-    const cleanPath = canonical ? new URL(canonical).pathname : "/404.html";
-    const cleanLocation = `${location.origin}${cleanPath}`;
+    // GA reads click IDs and campaign tags from page_location. Only GA gets
+    // the recognized referring origin. Do not override Ads auto-tagging.
     raw("set", { page_location: cleanLocation, page_referrer: "" });
-    raw("config", ga, { ...restrictions, page_location: cleanLocation, page_referrer: "" });
+    raw("config", ga, { ...restrictions, page_location: cleanLocation, page_referrer: referralOrigin() });
     raw("config", "AW-18296392613", restrictions);
     raw("config", "AW-18296392613/3oxPCMnd4bsdEKWXs5RE", {
       ...restrictions,
@@ -166,7 +223,7 @@
     notice.className = "measurement-notice";
     notice.setAttribute("aria-label", "Privacy notice");
     notice.hidden = true;
-    notice.innerHTML = '<p>Basic Google measurement is on for US visits. No personalized ads or customer-data uploads. <a href="privacy.html">Privacy &amp; choices</a></p><div><button type="button" data-measurement-choice>Turn off measurement</button><button type="button" data-dismiss-notice aria-label="Dismiss privacy notice">Dismiss</button></div>';
+    notice.innerHTML = '<p>Basic Google measurement is on for US visits. No personalized ads or customer-data uploads. <a href="/privacy.html">Privacy &amp; choices</a></p><div><button type="button" data-measurement-choice>Turn off measurement</button><button type="button" data-dismiss-notice aria-label="Dismiss privacy notice">Dismiss</button></div>';
     document.body.append(notice);
     document.querySelectorAll("[data-measurement-choice]").forEach((button) => button.addEventListener("click", () => {
       if (!savedOff()) off();

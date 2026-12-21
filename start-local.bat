@@ -5,16 +5,14 @@ cd /d "%~dp0"
 where python >nul 2>nul
 if %errorlevel%==0 (
     echo Starting local server at http://localhost:8000 ...
-    start "" http://localhost:8000/index.html
-    python -m http.server 8000
+    python scripts\preview_site.py
     goto :eof
 )
 
 where py >nul 2>nul
 if %errorlevel%==0 (
     echo Starting local server at http://localhost:8000 ...
-    start "" http://localhost:8000/index.html
-    py -m http.server 8000
+    py scripts\preview_site.py
     goto :eof
 )
 

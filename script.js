@@ -16,11 +16,11 @@ document.addEventListener("DOMContentLoaded", () => {
   // Legacy deep links — both projects used to open in the Projects page
   // modal via these hashes; each now lives on its own case-study page.
   if (location.hash === "#full-interior-transformation") {
-    location.replace("full-interior-transformation.html");
+    location.replace("/full-interior-transformation.html" + location.search);
     return;
   }
   if (location.hash === "#destroyed-property-restored") {
-    location.replace("destroyed-property-restored.html");
+    location.replace("/destroyed-property-restored.html" + location.search);
     return;
   }
 
@@ -452,12 +452,15 @@ document.addEventListener("DOMContentLoaded", () => {
     overview.appendChild(grid);
     gallery.prepend(overview);
 
+    // Gallery data uses filenames. Warfield is the one story with a different canonical path.
+    const storyPath = (filename) => filename === "warfield-house-renovation.html"
+      ? "/warfield-house-renovation" : "/" + filename;
     const publishedCostUrl = (pair) => {
       const entry = projects.find((item) => item.id === pair.projectId)?.publishedCostStory;
       if (!entry || entry.published !== true || entry.projectId !== pair.projectId ||
           typeof entry.url !== "string" || !/^[a-z0-9]+(?:-[a-z0-9]+)*\.html$/.test(entry.url) ||
           /draft|preview|unpublished/i.test(entry.url)) return null;
-      return entry.url;
+      return storyPath(entry.url);
     };
     const storyTitles = {
       "warfield-house-renovation.html": "The Warfield House",
@@ -478,7 +481,7 @@ document.addEventListener("DOMContentLoaded", () => {
       const storyTitle = pair.story === projectStory && storyTitles[projectStory];
       story.hidden = !storyTitle;
       if (storyTitle) {
-        story.setAttribute("href", projectStory);
+        story.setAttribute("href", storyPath(projectStory));
         story.textContent = `Read the full story: ${storyTitle} →`;
       } else {
         story.removeAttribute("href");
