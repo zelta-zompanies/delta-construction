@@ -13,18 +13,6 @@ document.addEventListener("DOMContentLoaded", () => {
   if (redirectLegacyGallery()) return;
   window.addEventListener("hashchange", redirectLegacyGallery);
 
-  // Service pages show the finished room until a visitor requests the original.
-  document.querySelectorAll("[data-project-view]").forEach((figure) => {
-    const controls = figure.querySelector("[data-view-controls]");
-    const buttons = controls.querySelectorAll("[data-view]");
-    const stages = figure.querySelectorAll("[data-stage]");
-    buttons.forEach((button) => button.addEventListener("click", () => {
-      stages.forEach((stage) => { stage.hidden = stage.dataset.stage !== button.dataset.view; });
-      buttons.forEach((other) => other.setAttribute("aria-pressed", String(other === button)));
-    }));
-    controls.hidden = false;
-  });
-
   // Legacy deep links — both projects used to open in the Projects page
   // modal via these hashes; each now lives on its own case-study page.
   if (location.hash === "#full-interior-transformation") {
