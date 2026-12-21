@@ -20,11 +20,17 @@ POLICIES = {
     'privacy-policy.html': 'Privacy Policy',
     'terms-and-conditions.html': 'Terms &amp; Conditions',
 }
+LANDINGS = {
+    'memphis-remodeling.html',
+    'kitchen-remodeling-memphis.html',
+    'bathroom-remodeling-memphis.html',
+}
 
 class Page(HTMLParser):
     def __init__(self):
         super().__init__()
         self.refs=[];self.forms=[];self.ids=[];self.canonicals=[];self.social=[]
+        self.in_form=False;self.controls=[];self.status=False;self.scripts=[]
     def handle_starttag(self,tag,attrs):
         d=dict(attrs)
         if tag=='link' and d.get('rel')=='canonical':self.canonicals.append(d.get('href'))
@@ -32,12 +38,46 @@ class Page(HTMLParser):
         if 'id' in d:self.ids.append(d['id'])
         for key in ('href','src','data-src'):
             if d.get(key):self.refs.append(d[key])
-        if tag=='form':self.forms.append(d)
+        if tag=='script' and d.get('src'):self.scripts.append(urlsplit(d['src']).path.lstrip('/'))
+        if tag=='form':
+            self.forms.append(d)
+            self.in_form=True
+        if self.in_form:
+            if tag in ('input','textarea','select','button'):self.controls.append((tag,d))
+            if 'form-status' in d.get('class','').split() and d.get('role')=='status':self.status=True
+    def handle_endtag(self,tag):
+        if tag=='form':self.in_form=False
+
+def check_landing(page,doc):
+    def require(valid,reason):
+        if not valid:errors.append(f'{page}: {reason}')
+    require('quote-form' in doc.ids, 'missing #quote-form target')
+    for src in ('script.js','measurement.js'):
+        require(doc.scripts.count(src)==1, f'expected one {src} script')
+    if len(doc.forms)!=1:
+        errors.append(f'{page}: expected one estimate form')
+        return
+    form=doc.forms[0]
+    require(form.get('action')=='/' and form.get('name')=='contact' and form.get('netlify-honeypot')=='bot-field',
+            'estimate form must use the existing contact route and honeypot')
+    fields=[(tag,d) for tag,d in doc.controls if tag!='button']
+    names=['form-name','bot-field','first_name','last_name','email','phone','message','referral_source']
+    require(sorted(d.get('name','') for _,d in fields)==sorted(names), 'unexpected contact fields')
+    require({d.get('name') for _,d in fields if 'required' in d}=={'email','message'},
+            'only email and project details should be required')
+    require(any(d.get('name')=='form-name' and d.get('type')=='hidden' and d.get('value')=='contact'
+                for _,d in fields), 'missing hidden contact form name')
+    for name,tag,kind in [('email','input','email'),('phone','input','tel'),('message','textarea',None)]:
+        require(any(t==tag and d.get('name')==name and d.get('type')==kind and 'disabled' not in d
+                    for t,d in fields), f'missing usable {name} field')
+    require(doc.status and any(t=='button' and d.get('type')=='submit' for t,d in doc.controls),
+            'missing submission control or status region')
+
 expected_urls=set()
 for p in SITE.glob('*.html'):
     s=p.read_text(encoding='utf-8');doc=Page();doc.feed(s)
     if p.name not in ('404.html', 'draft-bathroom-renovation-cost.html'):
-        slug=p.stem if p.name in POLICIES or p.stem=='warfield-house-renovation' else p.name
+        slug=p.stem if p.name in POLICIES or p.name in LANDINGS or p.stem=='warfield-house-renovation' else p.name
         url='https://creedconstructionco.com/' + ('' if p.stem=='index' else slug)
         expected_urls.add(url)
         if doc.canonicals!=[url] or (doc.social and doc.social!=[url]):
@@ -67,9 +107,12 @@ for p in SITE.glob('*.html'):
     for form in doc.forms:
         assert form.get('data-netlify')=='true' and form.get('method')=='POST'
         assert 'data-delta-form' in form
+    if p.name in LANDINGS:check_landing(p.name,doc)
     if p.name=='draft-bathroom-renovation-cost.html':assert 'noindex' in s
+for page in sorted(LANDINGS):
+    if not (SITE/page).is_file():errors.append(f'Missing landing page {page}')
 locations=[n.text for n in ElementTree.parse(SITE/'sitemap.xml').iterfind('.//{*}loc')]
-if len(locations)!=len(expected_urls) or set(locations)!=expected_urls:
+if len(locations)!=16 or len(expected_urls)!=16 or set(locations)!=expected_urls:
     errors.append('Sitemap must list each public canonical URL exactly once')
 for css in SITE.glob('*.css'):
     for ref in re.findall(r'url\([\"\']?([^\)\"\']+)',css.read_text(encoding='utf-8')):
@@ -78,7 +121,7 @@ config=tomllib.loads((ROOT/'netlify.toml').read_text(encoding='utf-8'));assert c
 assert config['build']['processing']['html']['pretty_urls'] is False
 assert not (SITE/'assets/about/delta-means-change.png').exists()
 assert not (SITE/'assets/logo/creed').exists()
-assert len(list(SITE.glob('*.html')))==15
+assert len(list(SITE.glob('*.html')))==18
 gallery=json.loads((SITE/'assets/lsa-approved/pairs.json').read_text(encoding='utf-8'))
 stories={project['id']:project['publishedStory'] for project in gallery['projects']}
 for pair in gallery['pairs']:
@@ -91,4 +134,4 @@ tour=(SITE/'warfield-house-renovation.html').read_text(encoding='utf-8')
 for pair in warfield:
     assert all(pair[side] in tour for side in ('before','after')), pair['id']
 if errors:raise SystemExit('\n'.join(errors))
-print('PASS: 15 pages, gallery stories, Warfield photo pairs, policy titles and links, local references, JSON-LD, retired-brand sweep, static forms, draft noindex, build exclusions and config')
+print('PASS: 18 pages, 16 sitemap URLs, 3 landing forms, gallery stories, Warfield photo pairs, policy titles and links, local references, JSON-LD, retired-brand sweep, static forms, draft noindex, build exclusions and config')
