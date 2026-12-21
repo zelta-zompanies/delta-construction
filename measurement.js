@@ -61,16 +61,18 @@
     if (notice) notice.hidden = !active || sessionStorageValue("delta_notice_seen") === "yes";
   };
   const sessionStorageValue = (name) => { try { return sessionStorage.getItem(name); } catch { return null; } };
+  const visitKey = "creed_entry";
   const stop = () => {
     active = false;
+    try { sessionStorage.removeItem(visitKey); } catch { /* Unavailable storage. */ }
     window[`ga-disable-${ga}`] = true;
     // Denied consent can still send cookieless pings. Install a browser network
-    // barrier before updating Google's consent state; retain map/Facebook hosts.
+    // barrier before updating Google's consent state; retain Facebook hosts.
     if (started && !blocked) {
       blocked = true;
       const barrier = document.createElement("meta");
       barrier.httpEquiv = "Content-Security-Policy";
-      barrier.content = "connect-src 'self' https://*.facebook.com https://*.facebook.net https://*.fbcdn.net https://*.cartocdn.com https://unpkg.com; img-src 'self' data: blob: https://*.facebook.com https://*.fbcdn.net https://*.cartocdn.com https://unpkg.com; script-src 'self' 'unsafe-inline' https://connect.facebook.net https://unpkg.com; frame-src 'self' https://www.facebook.com; worker-src 'self' blob:;";
+      barrier.content = "connect-src 'self' https://*.facebook.com https://*.facebook.net https://*.fbcdn.net; img-src 'self' data: blob: https://*.facebook.com https://*.fbcdn.net; script-src 'self' 'unsafe-inline' https://connect.facebook.net https://unpkg.com; frame-src 'self' https://www.facebook.com; worker-src 'self' blob:;";
       document.head.append(barrier);
       document.querySelectorAll('iframe').forEach((frame) => {
         if (/google|doubleclick|gstatic/.test(frame.src)) frame.remove();
@@ -159,11 +161,60 @@
     }
     return safe.toString();
   };
+  // Remember only a recognized page and a broad source in this tab. Do not
+  // include click IDs, arbitrary query strings, full referrers or contact data.
+  const entryPaths = new Set([
+    "/", "/about.html", "/projects.html", "/gallery.html", "/keep-up.html", "/contact.html",
+    "/memphis-remodeling", "/kitchen-remodeling-memphis", "/bathroom-remodeling-memphis",
+    "/warfield-house-renovation", "/full-interior-transformation.html",
+    "/destroyed-property-restored.html", "/six-room-home-renovation.html",
+    "/memphis-service-areas", "/privacy.html", "/privacy-policy", "/terms-and-conditions",
+  ]);
+  const adSource = "Google Ads", profileSource = "Google Business Profile";
+  const entrySource = (params) => {
+    if (["gclid","dclid","gbraid","wbraid"].some(k => params.has(k))) return adSource;
+    const source = params.get("utm_source"), medium = params.get("utm_medium");
+    if (channels.has(source + "/" + medium)) {
+      if (source === "google" && medium === "cpc") return adSource;
+      if (source === "google" && ["gbp","gbp_website","google_business_profile","business_profile"].includes(params.get("utm_campaign"))) return profileSource;
+      return source + "/" + medium;
+    }
+    const ref = referralOrigin();
+    return ref ? new URL(ref).hostname + " referral" : "";
+  };
+  const validSource = (value) => ["",adSource,profileSource].includes(value) || channels.has(value) ||
+    [...referralHosts].some(host => value === host + " referral");
+  const rememberEntry = (path, params) => {
+    if (!enabled() || !entryPaths.has(path)) return;
+    const now = Date.now(), ttl = 30 * 60 * 1000;
+    let entry = {path, source: entrySource(params), time: now};
+    // A new external referral or ad click gets its own entry, even in an old tab.
+    if (!entry.source && document.referrer) {
+      try {
+        const saved = JSON.parse(sessionStorageValue(visitKey));
+        if (new URL(document.referrer).origin === location.origin && saved &&
+            Number.isFinite(saved.time) && saved.time <= now && now - saved.time <= ttl &&
+            entryPaths.has(saved.path) && validSource(saved.source)) {
+          entry = {path: saved.path, source: saved.source, time: now};
+        }
+      } catch { /* Missing or invalid stored values are ignored. */ }
+    }
+    try { sessionStorage.setItem(visitKey, JSON.stringify(entry)); } catch { /* This page only. */ }
+    // Set the values when the form is actually serialized, including after
+    // a failed POST. Never attach them after a visitor turns measurement off.
+    document.querySelectorAll("form[data-delta-form]").forEach(form => {
+      form.addEventListener("formdata", (event) => {
+        if (!enabled() || Date.now() - entry.time > ttl) return;
+        event.formData.set("landing_page", entry.path);
+        event.formData.set("lead_source", entry.source);
+      });
+    });
+  };
   const start = async () => {
     if (started || draft || hasGpc() || savedOff()) return;
     // Enhanced measurement and the Ads linker can inspect the actual URL.
     // Filter it before loading either tag. Never measure arbitrary 404 paths.
-    let cleanLocation;
+    let cleanLocation, pagePath, safeParams;
     try {
       const url = new URL(location.href);
       const canonical = document.querySelector('link[rel="canonical"]')?.href;
@@ -172,6 +223,8 @@
       const normalize = (p) => p.replace(/\/$/, "").replace(/\.html$/, "").replace(/^\/index$/, "");
       if (normalize(url.pathname) !== normalize(path)) { stop(); return; }
       url.search = attribution(url.searchParams);
+      pagePath = path;
+      safeParams = url.searchParams;
       // Only named in-page links and gallery links need fragments in the UI.
       if (url.hash && !/^#comparison-(?:\d{2}|category-[1-6])$/.test(url.hash) &&
           !document.getElementById(url.hash.slice(1))) url.hash = "";
@@ -179,6 +232,7 @@
       if (url.href !== location.href) history.replaceState(history.state, "", url.href);
     } catch { stop(); return; }
     started = true; active = true;
+    rememberEntry(pagePath, safeParams);
     window[`ga-disable-${ga}`] = false;
     window.dataLayer = window.dataLayer || [];
     window.gtag = function () { if (enabled()) raw(...arguments); };

@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 844 670" role="img" aria-labelledby="region localities" font-family="Arial, sans-serif" font-size="34" font-weight="700" fill="#041A2E">
+  <title id="region">Creed Construction service locations in Shelby County, Tennessee</title>
+  <desc id="localities">Downtown, Midtown and East Memphis, Bartlett, Cordova, Germantown and Collierville. The outline shows the county. Contact Creed to confirm a specific address.</desc>
+  <!-- U.S. Census Bureau TIGERweb, State_County, GEOID 47157. Simplified county outline.
+       Approximate community centers from Creed's service-area map. -->
+  <rect width="844" height="670" fill="#EBEFF4"/>
+  <path fill="#fff" stroke="#a6b5c5" stroke-width="3" stroke-linejoin="round" d="M730,299 731,298 731,270 732,270 732,249 732,249 732,227 732,227 732,222 733,221 732,221 732,220 734,220 732,219 734,217 733,217 734,189 732,162 735,88 731,87 731,89 727,88 724,91 723,94 722,93 722,92 724,89 723,89 723,88 723,87 724,87 723,87 722,86 723,84 723,84 723,83 724,81 723,79 726,75 725,73 724,74 725,72 663,71 663,52 662,52 663,46 656,45 655,52 644,49 634,49 635,50 631,50 634,56 586,51 584,73 561,68 550,69 541,69 531,67 522,69 521,68 510,68 511,67 505,67 504,69 501,69 469,69 459,67 429,65 382,65 310,61 307,66 289,75 276,77 272,77 269,75 272,82 272,89 266,101 256,115 254,120 251,133 247,149 241,169 239,178 232,180 225,179 219,183 209,185 207,185 203,182 198,180 190,182 185,186 183,190 178,207 178,210 181,219 188,230 194,239 199,242 205,244 210,245 232,240 241,241 246,243 252,248 256,249 259,254 264,263 266,272 275,285 276,289 275,295 272,299 270,300 264,296 261,296 258,304 256,309 253,318 241,312 233,313 232,322 232,326 232,329 235,332 241,335 242,339 243,342 249,348 271,362 283,367 285,372 287,376 284,390 278,399 266,410 259,413 254,414 249,414 242,412 234,409 229,404 224,402 217,399 212,398 205,399 200,400 191,403 184,407 177,413 173,420 172,425 158,472 163,474 164,474 167,479 167,485 165,491 164,495 166,495 165,497 160,507 155,514 139,532 135,533 131,533 118,527 106,524 100,524 92,525 89,524 87,521 81,519 80,518 79,515 77,514 61,513 56,512 50,513 47,514 45,517 43,524 41,530 36,539 35,545 36,548 33,551 32,554 31,559 31,564 33,571 51,571 210,572 364,571 508,573 724,571 725,508 727,461 731,314 730,299Z"/>
+  <g font-size="23" fill="#536170" text-anchor="middle" letter-spacing="4">
+    <text x="476" y="134">SHELBY COUNTY</text>
+    <text x="476" y="166" font-size="19">TENNESSEE</text>
+    <text x="786" y="67">N</text>
+    <path fill="#041A2E" d="M786 84l-14 42 14-9 14 9z"/>
+  </g>
+  <g stroke="#fff" stroke-width="8" paint-order="stroke" stroke-linejoin="round">
+  <g>
+    <path d="M303,381 L275,381" stroke="#536170" stroke-width="2.5"/>
+    <circle cx="303" cy="381" r="12" stroke="white" stroke-width="4" fill="#8A3B42"/>
+    <text x="267" y="391" text-anchor="end">Downtown</text>
+  </g>
+  <g>
+    <path d="M361,392 L332,312" stroke="#536170" stroke-width="2.5"/>
+    <circle cx="361" cy="392" r="12" stroke="white" stroke-width="4" fill="#8A3B42"/>
+    <text x="310" y="291" text-anchor="middle">Midtown</text>
+  </g>
+  <g>
+    <path d="M468,419 L434,484" stroke="#536170" stroke-width="2.5"/>
+    <circle cx="468" cy="419" r="12" stroke="white" stroke-width="4" fill="#8A3B42"/>
+    <text x="424" y="495" text-anchor="end">East Memphis</text>
+  </g>
+  <g>
+    <path d="M485,305 L479,238" stroke="#536170" stroke-width="2.5"/>
+    <circle cx="485" cy="305" r="12" stroke="white" stroke-width="4" fill="#8A3B42"/>
+    <text x="472" y="219" text-anchor="middle">Bartlett</text>
+  </g>
+  <g>
+    <path d="M586,367 L628,326" stroke="#536170" stroke-width="2.5"/>
+    <circle cx="586" cy="367" r="12" stroke="white" stroke-width="4" fill="#8A3B42"/>
+    <text x="670" y="309" text-anchor="middle">Cordova</text>
+  </g>
+  <g>
+    <path d="M551,455 L590,441" stroke="#536170" stroke-width="2.5"/>
+    <circle cx="551" cy="455" r="12" stroke="white" stroke-width="4" fill="#8A3B42"/>
+    <text x="685" y="430" text-anchor="middle">Germantown</text>
+  </g>
+  <g>
+    <path d="M703,512 L675,593" stroke="#536170" stroke-width="2.5"/>
+    <circle cx="703" cy="512" r="12" stroke="white" stroke-width="4" fill="#8A3B42"/>
+    <text x="680" y="633" text-anchor="end">Collierville</text>
+  </g>
+  </g>
+</svg>

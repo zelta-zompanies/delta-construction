@@ -11,8 +11,14 @@ async function visit(query='', options={}) {
   const tel = {href:'tel:9015684128', 'aria-label':'Call 901-568-4128'};
   const number = {nodeValue:'Call 901-568-4128'};
   const phone = {getAttribute:k=>tel[k],setAttribute:(k,v)=>tel[k]=v};
-  const store = new Map(options.off?[['delta_measurement','off']]:[]);
-  const localStorage={getItem:k=>{if(options.storageFail) throw Error();return store.get(k)},setItem:(k,v)=>store.set(k,v)};
+  const store = options.store || new Map(options.off?[['delta_measurement','off']]:[]);
+  const localStorage={getItem:k=>{if(options.storageFail) throw Error();return store.get(k)},setItem:(k,v)=>store.set(k,v),removeItem:k=>store.delete(k)};
+  const attributionForm={addEventListener:(type,fn)=>{handlers[type]=fn}};
+  const attach = fields => {
+    const formData = new URLSearchParams(fields);
+    handlers.formdata?.({formData});
+    return formData;
+  };
   const window = {setTimeout,clearTimeout,addEventListener:(type,cb)=>handlers[type]=cb,dispatchEvent:e=>handlers[e.type]?.(e)};
   const history = {replaceState:(a,b,href)=>{if(options.noHistory) throw Error();location.href=href}};
   const policy = options.policy || us;
@@ -28,7 +34,7 @@ async function visit(query='', options={}) {
     createElement:tag=>({tag,setAttribute(){},querySelector:()=>({addEventListener(){}})}),
     getElementById:id=>id==='quote-form'?{}:null,
     querySelector:q=>q.includes('canonical')?(options.noCanonical?null:{href:origin+(options.canonical||'/contact.html')}):options.draft,
-    querySelectorAll:q=>q.includes('tel:')?[phone]:[],
+    querySelectorAll:q=>q.includes('tel:')?[phone]:q==='form[data-delta-form]'?[attributionForm]:[],
     createTreeWalker(){let done=false;return{currentNode:number,nextNode(){if(done)return null;done=true;return number}}},
     body:{append:node=>assert.match(node.innerHTML,/href="\/privacy\.html"/)},
     head:{append:node=>{
@@ -52,7 +58,7 @@ async function visit(query='', options={}) {
     assert.equal(commands().filter(([k,d])=>k==='config'&&d.startsWith('G-')).length,1);
     assert.doesNotMatch(JSON.stringify(commands())+location.href,/sensitive|@|%40|9012221111|facebook\.com\.evil|utm_term|fbclid/i);
   }
-  return {commands,ga,window,ctx,loads,requests,tel,number,location,store};
+  return {commands,ga,window,ctx,loads,requests,tel,number,location,store,attach};
 }
 async function formTest(outcome, formName, {slug, campaign, gpc=false}={}) {
   const base = slug || (formName === 'quote' ? 'index' : 'contact');
@@ -62,11 +68,11 @@ async function formTest(outcome, formName, {slug, campaign, gpc=false}={}) {
   assert(markup.includes('name="email"'));
   // The subject comes from the single all-forms Netlify notification.
   assert(!markup.includes('name="subject"'));
-  const path = slug ? '/' + slug : '/contact';
-  const canonical = slug ? path : '/contact.html';
+  const path = slug ? '/' + slug : formName==='quote' ? '/' : '/contact';
+  const canonical = slug || formName==='quote' ? path : '/contact.html';
   const tags = slug ? '?gclid=A0b_3qTa-5Z9&utm_source=google&utm_medium=cpc&utm_campaign='+campaign : '';
   const query = slug ? tags+'&email=sensitive%40example.test&phone=9012221111&utm_term=sensitive#quote-form' : '';
-  const {ctx,window,commands,ga,loads,location,store}=await visit(query,{path,canonical,gpc});
+  const {ctx,window,commands,ga,loads,location,store,attach}=await visit(query,{path,canonical,gpc});
   if(gpc){
     assert.equal(ga,undefined);assert.equal(loads.length,0);assert.equal(window.deltaMeasurement.enabled(),false);
   } else {
@@ -81,20 +87,24 @@ async function formTest(outcome, formName, {slug, campaign, gpc=false}={}) {
     addEventListener:(k,fn)=>{if(k==='submit')submit=fn}, reportValidity:()=>true, reset(){},getAttribute:()=> formName};
   ctx.document.querySelectorAll=()=>[form];ctx.trackEvent=window.deltaMeasurement.track;
   const fields = [['form-name',formName],['email','sensitive@example.test']];
-  if(slug){
-    assert.match(markup,/<form\b[^>]*\bname="contact"/);
+  {
+    assert(markup.includes('<form name="'+formName+'"'));
     assert.match(markup,/netlify-honeypot="bot-field"/);
     fields.push(['bot-field',''],['first_name',''],['last_name',''],['phone','9012221111'],
-                ['message','Sensitive renovation & location'],['referral_source','']);
+                ['message','Sensitive renovation & location'],['referral_source',''],
+                ['landing_page',''],['submission_page',canonical],['lead_source','']);
     const names=Array.from(markup.matchAll(/<(?:input|textarea|select)\b[^>]*\bname="([^"]+)"/g),m=>m[1]);
     assert.deepEqual(names.sort(),fields.map(([name])=>name).sort(),base);
   }
-  ctx.FormData=class {constructor(){return fields}};
+  ctx.FormData=class {constructor(){return attach(fields)}};
   let posted;
   ctx.fetch=async(url,opts)=>{posts++;posted=[url,opts.method,opts.body];if(outcome==='lost') throw Error();return {ok:outcome===200}};
   vm.runInContext(forms.slice(i,end),ctx);
   await submit({preventDefault(){}});if(outcome!==500) await submit({preventDefault(){}});
-  assert.deepEqual(posted,['/','POST',new URLSearchParams(fields).toString()]);
+  const expected = new URLSearchParams(fields);
+  if(!gpc) expected.set('landing_page',canonical);
+  if(slug&&!gpc) expected.set('lead_source','Google Ads');
+  assert.deepEqual(posted,['/','POST',expected.toString()]);
   const events=commands().filter(c=>c[0]==='event');
   assert.equal(posts,1);assert.deepEqual(events.map(c=>c[1]),outcome===200&&!gpc?['generate_lead','conversion']:[]);
   if(events.length){
@@ -132,6 +142,28 @@ async function formTest(outcome, formName, {slug, campaign, gpc=false}={}) {
   v.window.deltaMeasurement.optOut();cb('555-555-0123','5555550123');assert.equal(v.tel.href,'tel:9015684128');assert.equal(v.number.nodeValue,'Call 901-568-4128');
   const before=v.commands().length;v.window.deltaMeasurement.conversion('contact');assert.equal(v.commands().length,before);assert.equal(v.store.get('delta_measurement'),'off');
   for (const formName of ['quote','contact']) for (const outcome of [200,500,'lost']) await formTest(outcome,formName);
+  const area='/memphis-service-areas';
+  const start = await visit('?gclid=AdClick4598&utm_term=sensitive',{path:area,canonical:area});
+  const cross = await visit('',{ref:origin+area,store:start.store});
+  assert.equal(cross.attach().get('landing_page'),area);
+  assert.equal(cross.attach().get('lead_source'),'Google Ads');
+  assert.doesNotMatch(JSON.stringify([...cross.store]) + cross.attach().toString(), /AdClick4598|utm_term|sensitive/);
+  const fresh = await visit('',{ref:'https://www.bing.com/?q=sensitive',store:start.store});
+  assert.equal(fresh.attach().get('lead_source'),'www.bing.com referral');
+  assert.equal(fresh.attach().get('landing_page'),'/contact.html');
+  fresh.window.deltaMeasurement.optOut();
+  assert.equal(fresh.attach().size,0);
+  assert.equal(fresh.store.has('creed_entry'),false);
+  for (const value of ['broken',JSON.stringify({path:'/contact.html',source:'injected',time:Date.now()}),
+          JSON.stringify({path:area,source:'Google Ads',time:1}),JSON.stringify({path:'/other',source:'',time:Date.now()})]) {
+    const retry=await visit('',{ref:origin+'/',store:new Map([['creed_entry',value]])});
+    assert.equal(retry.attach().get('lead_source'),'');
+    assert.equal(retry.attach().get('landing_page'),'/contact.html');
+  }
+  const profile=await visit('?utm_source=google&utm_medium=organic&utm_campaign=gbp');
+  assert.equal(profile.attach().get('lead_source'),'Google Business Profile');
+  const blocked=await visit('',{store:profile.store,gpc:true});
+  assert.equal(blocked.attach().size,0);assert.equal(blocked.store.has('creed_entry'),false);
   for(const [slug,campaign] of [['memphis-remodeling','home_remodeling'],['kitchen-remodeling-memphis','kitchen_remodel'],['bathroom-remodeling-memphis','bathroom_remodel']]){
     for(const outcome of [200,500,'lost']) await formTest(outcome,'contact',{slug,campaign});
     await formTest(200,'contact',{slug,campaign,gpc:true});

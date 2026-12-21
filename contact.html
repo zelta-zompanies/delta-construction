@@ -22,8 +22,6 @@
   <link rel="icon" href="assets/logo/favicon-stamp-art.png" type="image/png" />
   <link rel="shortcut icon" href="assets/logo/favicon-stamp-art.png" type="image/png" />
   <link rel="apple-touch-icon" href="assets/logo/apple-touch-icon-stamp-art.png" />
-  <!-- Leaflet (service-area map on the Contact page) -->
-  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
   <link rel="stylesheet" href="styles.css" />
   <script type="application/ld+json">
   {
@@ -111,7 +109,7 @@
           <li><a href="/gallery.html">Gallery</a></li>
           <li><a href="/keep-up.html">Keep Up with Creed</a></li>
         </ul>
-        <a class="btn btn-primary nav-cta" href="/contact.html">Get a Quote</a>
+        <a class="btn btn-primary nav-cta" href="#quote-form">Get a Quote</a>
       </nav>
     </div>
   </header>
@@ -121,14 +119,12 @@
     <section>
       <div class="container">
         <span class="eyebrow">Get In Touch</span>
-        <h1>Contact Information</h1>
+        <h1>Contact Creed</h1>
         <p class="lead">Planning a remodel in the Memphis area? Call, email or use the form to tell us where the property is, what you want to change and when you’d like to start.</p>
 
         <div class="contact-grid" style="margin-top: 2.5rem;">
 
-          <!-- Business info card
-               (No street address or email yet — intentionally omitted.
-                Add rows here when the real business email/address are available.) -->
+          <!-- Business info card -->
           <div class="info-card">
             <h3>Business Info</h3>
             <div class="info-row">
@@ -158,8 +154,9 @@
             <div class="service-area-cta">
               <button type="button" class="service-area-link" data-open-service-modal>
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0z"/><circle cx="12" cy="10" r="3"/></svg>
-                Not sure if we cover you?
+                View our service area map
               </button>
+              <p><a href="/memphis-service-areas">Remodeling tips by neighborhood &rarr;</a></p>
             </div>
 
             <h3 class="info-card-heading">
@@ -180,47 +177,56 @@
 
           <!-- Contact form -->
           <div class="form-card" id="quote-form">
-            <h3>Send Us a Message</h3>
-            <!-- Handled by Netlify Forms; submissions appear in the Netlify dashboard. -->
-            <form name="contact" method="POST" action="/" data-netlify="true" netlify-honeypot="bot-field" data-delta-form>
+            <h3 id="estimate-title">Send Us a Message</h3>
+            <p>Prefer a callback? Include your phone number.</p>
+            <form name="contact" method="POST" action="/" data-netlify="true" netlify-honeypot="bot-field" data-delta-form aria-labelledby="estimate-title">
               <input type="hidden" name="form-name" value="contact" />
+              <input type="hidden" name="landing_page" value="" />
+              <input type="hidden" name="submission_page" value="/contact.html" />
+              <input type="hidden" name="lead_source" value="" />
               <p hidden aria-hidden="true">
-                <label>Don't fill this out if you're human: <input name="bot-field" /></label>
+                <label>Leave this blank <input name="bot-field" tabindex="-1" autocomplete="off" /></label>
               </p>
               <div class="form-grid">
                 <div>
-                  <label for="c-first">First name</label>
-                  <input id="c-first" name="first_name" type="text" autocomplete="given-name" />
-                </div>
-                <div>
-                  <label for="c-last">Last name</label>
-                  <input id="c-last" name="last_name" type="text" autocomplete="family-name" />
-                </div>
-                <div>
-                  <label for="c-email">Email <span aria-hidden="true">*</span></label>
+                  <label for="c-email">Email (required)</label>
                   <input id="c-email" name="email" type="email" autocomplete="email" required />
                 </div>
                 <div>
-                  <label for="c-phone">Phone</label>
+                  <label for="c-phone">Phone (optional)</label>
                   <input id="c-phone" name="phone" type="tel" autocomplete="tel" />
                 </div>
                 <div class="full">
-                  <label for="c-message">Message</label>
-                  <textarea id="c-message" name="message"></textarea>
+                  <label for="c-message">Your project and city (required)</label>
+                  <textarea id="c-message" name="message" rows="3" placeholder="For example, we need a new shower in Germantown." required aria-describedby="estimate-hint"></textarea>
+                  <small id="estimate-hint">A city or ZIP code is enough. Please leave out your street address.</small>
                 </div>
-                <div class="form-source">
-                  <label for="c-source">How'd you hear about us?</label>
-                  <select id="c-source" name="referral_source">
-                    <option value="">Select an option</option>
-                    <option>Google Search</option>
-                    <option>Facebook</option>
-                    <option>Instagram</option>
-                    <option>Referral/Word of Mouth</option>
-                    <option>Google Business Profile</option>
-                    <option>Other</option>
-                  </select>
-                </div>
-                <div class="form-submit-row">
+                <details class="full form-extras">
+                  <summary>Name and referral (optional)</summary>
+                  <div class="form-grid">
+                    <div>
+                      <label for="c-first">First name</label>
+                      <input id="c-first" name="first_name" type="text" autocomplete="given-name" />
+                    </div>
+                    <div>
+                      <label for="c-last">Last name</label>
+                      <input id="c-last" name="last_name" type="text" autocomplete="family-name" />
+                    </div>
+                    <div class="full form-source">
+                      <label for="c-source">How did you hear about us?</label>
+                      <select id="c-source" name="referral_source">
+                        <option value="">Select an option</option>
+                        <option>Google Search</option>
+                        <option>Facebook</option>
+                        <option>Instagram</option>
+                        <option>Referral/Word of Mouth</option>
+                        <option>Google Business Profile</option>
+                        <option>Other</option>
+                      </select>
+                    </div>
+                  </div>
+                </details>
+                <div class="form-submit-row full">
                   <button class="stamp-btn" type="submit">
                     <span class="btn-label visually-hidden">Submit</span>
                     <img class="stamp-face" src="assets/logo/submit-stamp-white.webp" width="360" height="360" alt="" aria-hidden="true" />
@@ -230,6 +236,7 @@
               </div>
               <p class="form-status" role="status" aria-live="polite" aria-atomic="true"></p>
             </form>
+            <p class="estimate-privacy">We use your details to respond to your inquiry. <a href="/privacy.html">Privacy choices</a></p>
           </div>
 
         </div>
@@ -243,121 +250,11 @@
         <button class="project-modal-close" type="button" data-service-modal-close aria-label="Close service area map">&times;</button>
         <div class="project-modal-body">
           <h2 id="service-modal-title">Our Service Area</h2>
-          <p class="service-map-lead">We serve Downtown, Midtown and East Memphis, along with Bartlett, Cordova, Germantown and Collierville. Not sure we cover your area? <a href="#quote-form" data-service-modal-quote-link>Ask us.</a></p>
-
-          <!-- Real basemap (Leaflet + CartoDB Positron light tiles).
-               Kept intentionally quiet: light greyscale tiles, one soft coverage
-               zone and restrained city labels. -->
+          <p class="service-map-lead">We work in Downtown, Midtown and East Memphis, Bartlett, Cordova, Germantown and Collierville. Nearby? <a href="#quote-form" data-service-modal-quote-link>Ask us</a>.</p>
           <div class="service-map-frame">
-            <div id="service-map" role="img"
-                 aria-label="Map of the Greater Memphis, Tennessee metro area showing Creed Construction's service coverage zone, with Downtown Memphis, Midtown, East Memphis, Bartlett, Cordova, Germantown, and Collierville marked"></div>
+            <img src="/assets/memphis-service-areas.svg" width="844" height="670" loading="lazy" alt="Seven service locations in Shelby County, from Downtown Memphis in the west to Collierville in the southeast" />
           </div>
-
-          <p class="service-map-legend">
-            <span class="service-map-legend-swatch" aria-hidden="true"></span>
-            Highlighted zone shows Creed's typical service coverage.
-          </p>
-
-          <!-- ================================================================
-               SERVICE-AREA MAP — data-driven, initialised lazily when the modal
-               first opens (Leaflet needs a visible, sized container).
-
-               To add a served city: append to SERVICE_CITIES below
-                 { name, lat, lng }
-               ================================================================ -->
-          <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
-          <script>
-            (function () {
-              // --- Cities Creed serves (clean, readable labels) ---
-              var SERVICE_CITIES = [
-                { name: "Downtown Memphis", lat: 35.1450, lng: -90.0490, hub: true },
-                { name: "Midtown",          lat: 35.1360, lng: -89.9930 },
-                { name: "East Memphis",     lat: 35.1150, lng: -89.8900 },
-                { name: "Bartlett",         lat: 35.2045, lng: -89.8740 },
-                { name: "Cordova",          lat: 35.1560, lng: -89.7770 },
-                { name: "Germantown",       lat: 35.0868, lng: -89.8101 },
-                { name: "Collierville",     lat: 35.0420, lng: -89.6645 }
-              ];
-
-              var MAP_CENTER = [35.118, -89.87]; // Greater Memphis / Shelby County
-              var map = null;
-
-              function initServiceMap() {
-                if (map || typeof L === "undefined") return;
-                var el = document.getElementById("service-map");
-                if (!el) return;
-
-                map = L.map(el, {
-                  center: MAP_CENTER,
-                  zoom: 11,
-                  zoomControl: true,
-                  scrollWheelZoom: false, // don't hijack page/modal scroll
-                  attributionControl: true
-                });
-
-                // Quiet, light greyscale basemap.
-                L.tileLayer(
-                  "https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png",
-                  {
-                    attribution:
-                      '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions">CARTO</a>',
-                    subdomains: "abcd",
-                    maxZoom: 19
-                  }
-                ).addTo(map);
-
-                // Soft, subtle coverage zone over the metro.
-                L.circle(MAP_CENTER, {
-                  radius: 20000, // ~20 km
-                  color: "#0E2D4A",
-                  weight: 1,
-                  opacity: 0.35,
-                  fillColor: "#0E2D4A",
-                  fillOpacity: 0.08
-                }).addTo(map);
-
-                // Clean city markers with restrained labels.
-                SERVICE_CITIES.forEach(function (c) {
-                  L.circleMarker([c.lat, c.lng], {
-                    radius: c.hub ? 6 : 4.5,
-                    color: "#FAFBFC",
-                    weight: 2,
-                    opacity: 1,
-                    fillColor: "#041A2E",
-                    fillOpacity: 1
-                  }).addTo(map);
-
-                  L.marker([c.lat, c.lng], {
-                    interactive: false,
-                    keyboard: false,
-                    icon: L.divIcon({
-                      className: "service-city-label" + (c.hub ? " is-hub" : ""),
-                      html: c.name,
-                      iconSize: null
-                    })
-                  }).addTo(map);
-                });
-              }
-
-              // Init when the modal is first opened (container must be visible).
-              var trigger = document.querySelector("[data-open-service-modal]");
-              if (trigger) {
-                trigger.addEventListener("click", function () {
-                  // Wait a tick for the modal to render, then size the map.
-                  setTimeout(function () {
-                    initServiceMap();
-                    if (map) map.invalidateSize();
-                  }, 60);
-                });
-              }
-
-              // Re-measure when the viewport changes size/orientation so the
-              // map keeps filling the enlarged mobile dialog correctly.
-              window.addEventListener("resize", function () {
-                if (map) map.invalidateSize();
-              });
-            })();
-          </script>
+          <p class="service-map-legend">The outline shows Shelby County. Dots mark the communities we serve. County outline from the U.S. Census Bureau.</p>
         </div>
       </div>
     </div>

@@ -10,18 +10,14 @@
   transform: translateY(-110%);
 }
 .service-skip:focus { transform: none; }
-.service-page #main,
-.service-page #quote-form { scroll-margin-top: 6rem; }
+.service-page #main { scroll-margin-top: 6rem; }
 .service-page .hero h1 { text-wrap: balance; }
-.service-page .service-hours,
-.service-page .estimate-privacy,
-.service-page #estimate-hint {
+.service-page .service-hours {
   display: block;
   margin: .85rem 0 0;
   color: var(--text-muted);
   font-size: .875rem;
 }
-.service-page .form-status:not(:empty) { display: block; }
 .service-questions details { border-bottom: 1px solid rgba(4, 26, 46, .15); }
 .service-questions summary {
   padding: 1.1rem 0;
@@ -30,16 +26,6 @@
   cursor: pointer;
 }
 .service-questions p { margin: 0 0 1.25rem; }
-
-@media (max-width: 480px) {
-  .service-page .review-controls { gap: .5rem; }
-  .service-page .review-arrow { flex: 0 0 44px; height: 44px; }
-  .service-page .review-controls .btn-cta {
-    white-space: normal;
-    justify-content: center;
-    text-align: center;
-  }
-}
 
 @media (max-width: 359px) {
   .service-page .hero h1 { font-size: 10vw; }

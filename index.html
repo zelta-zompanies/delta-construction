@@ -118,7 +118,7 @@
           <li><a href="/gallery.html">Gallery</a></li>
           <li><a href="/keep-up.html">Keep Up with Creed</a></li>
         </ul>
-        <a class="btn btn-primary nav-cta" href="/contact.html">Get a Quote</a>
+        <a class="btn btn-primary nav-cta" href="#quote-form">Get a Quote</a>
       </nav>
     </div>
   </header>
@@ -132,7 +132,7 @@
           <h1>Built to Code. Held to a Higher&nbsp;One.</h1>
           <p class="lead">Creed Construction remodels kitchens, bathrooms and whole homes across Memphis, TN. We walk the property with you and put the estimate in writing.</p>
           <div class="hero-ctas">
-            <a class="btn btn-primary btn-quote" href="/contact.html">Get a Quote</a>
+            <a class="btn btn-primary btn-quote" href="#quote-form">Get a Quote</a>
             <a class="btn btn-outline" href="/projects.html">View Projects</a>
           </div>
         </div>
@@ -214,6 +214,7 @@
             <p>We handle build-outs, repairs and ongoing maintenance for Memphis businesses. <a href="/contact.html">Tell us about your space</a>, what needs to change and when you need the work done.</p>
           </article>
         </div>
+        <p class="area-overview">Serving Memphis, Germantown, Collierville, Bartlett and Cordova. <a href="/memphis-service-areas">Find your neighborhood and plan your remodel &rarr;</a></p>
         <div class="trust-block">
           <p class="trust-line">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
@@ -338,47 +339,57 @@
           </ul>
           <p class="quote-call">Prefer to talk? Call <a href="tel:9015684128">901-568-4128</a></p>
         </div>
-        <div class="form-card">
-          <!-- Handled by Netlify Forms; submissions appear in the Netlify dashboard. -->
-          <form name="quote" method="POST" action="/" data-netlify="true" netlify-honeypot="bot-field" data-delta-form>
+        <div class="form-card" id="quote-form">
+          <h3 id="estimate-title">Project Details</h3>
+          <p>Prefer a callback? Include your phone number.</p>
+          <form name="quote" method="POST" action="/" data-netlify="true" netlify-honeypot="bot-field" data-delta-form aria-labelledby="estimate-title">
             <input type="hidden" name="form-name" value="quote" />
+            <input type="hidden" name="landing_page" value="" />
+            <input type="hidden" name="submission_page" value="/" />
+            <input type="hidden" name="lead_source" value="" />
             <p hidden aria-hidden="true">
-              <label>Don't fill this out if you're human: <input name="bot-field" /></label>
+              <label>Leave this blank <input name="bot-field" tabindex="-1" autocomplete="off" /></label>
             </p>
             <div class="form-grid">
               <div>
-                <label for="q-first">First name *</label>
-                <input id="q-first" name="first_name" type="text" required autocomplete="given-name" />
+                <label for="q-email">Email (required)</label>
+                <input id="q-email" name="email" type="email" autocomplete="email" required />
               </div>
               <div>
-                <label for="q-last">Last name *</label>
-                <input id="q-last" name="last_name" type="text" required autocomplete="family-name" />
-              </div>
-              <div>
-                <label for="q-email">Email *</label>
-                <input id="q-email" name="email" type="email" required autocomplete="email" />
-              </div>
-              <div>
-                <label for="q-phone">Phone</label>
+                <label for="q-phone">Phone (optional)</label>
                 <input id="q-phone" name="phone" type="tel" autocomplete="tel" />
               </div>
               <div class="full">
-                <label for="q-message">Message</label>
-                <textarea id="q-message" name="message"></textarea>
+                <label for="q-message">Your project and city (required)</label>
+                <textarea id="q-message" name="message" rows="3" placeholder="For example, we need a new shower in Germantown." required aria-describedby="estimate-hint"></textarea>
+                <small id="estimate-hint">A city or ZIP code is enough. Please leave out your street address.</small>
               </div>
-              <div class="form-source">
-                <label for="q-source">How Did You Hear About Us?</label>
-                <select id="q-source" name="referral_source">
-                  <option value="">Select an option</option>
-                  <option>Google Search</option>
-                  <option>Facebook</option>
-                  <option>Instagram</option>
-                  <option>Referral/Word of Mouth</option>
-                  <option>Google Business Profile</option>
-                  <option>Other</option>
-                </select>
-              </div>
-              <div class="form-submit-row">
+              <details class="full form-extras">
+                <summary>Name and referral (optional)</summary>
+                <div class="form-grid">
+                  <div>
+                    <label for="q-first">First name</label>
+                    <input id="q-first" name="first_name" type="text" autocomplete="given-name" />
+                  </div>
+                  <div>
+                    <label for="q-last">Last name</label>
+                    <input id="q-last" name="last_name" type="text" autocomplete="family-name" />
+                  </div>
+                  <div class="full form-source">
+                    <label for="q-source">How did you hear about us?</label>
+                    <select id="q-source" name="referral_source">
+                      <option value="">Select an option</option>
+                      <option>Google Search</option>
+                      <option>Facebook</option>
+                      <option>Instagram</option>
+                      <option>Referral/Word of Mouth</option>
+                      <option>Google Business Profile</option>
+                      <option>Other</option>
+                    </select>
+                  </div>
+                </div>
+              </details>
+              <div class="form-submit-row full">
                 <button class="stamp-btn" type="submit">
                   <span class="btn-label visually-hidden">Submit</span>
                   <img class="stamp-face" src="assets/logo/submit-stamp-white.webp" width="360" height="360" alt="" aria-hidden="true" />
@@ -388,6 +399,7 @@
             </div>
             <p class="form-status" role="status" aria-live="polite" aria-atomic="true"></p>
           </form>
+          <p class="estimate-privacy">We use your details to respond to your inquiry. <a href="/privacy.html">Privacy choices</a></p>
         </div>
       </div>
     </section>

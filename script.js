@@ -797,7 +797,7 @@ document.addEventListener("DOMContentLoaded", () => {
         if (target) {
           setTimeout(() => {
             target.scrollIntoView({ behavior: "smooth", block: "start" });
-            const firstField = target.querySelector("input, textarea, select");
+            const firstField = target.querySelector('input[type="email"]');
             if (firstField) firstField.focus({ preventScroll: true });
           }, 50);
         }
@@ -838,8 +838,14 @@ document.addEventListener("DOMContentLoaded", () => {
     let state = "idle";
 
     const validateText = (field) => {
-      field.setCustomValidity(field.required && !field.value.trim()
-        ? "Please complete this field." : "");
+      const value = field.value.trim();
+      let error = "";
+      if (field.required && field.name === "message" && !/\p{L}/u.test(value)) {
+        error = "Tell us what work you need and include your city or ZIP code.";
+      } else if (field.required && !value) {
+        error = field.name === "email" ? "Enter an email address for our reply." : "Please complete this field.";
+      }
+      field.setCustomValidity(error);
     };
     fields.forEach((field) => {
       field.addEventListener("input", () => validateText(field));
@@ -850,6 +856,13 @@ document.addEventListener("DOMContentLoaded", () => {
       if (state !== "idle") return;
       fields.forEach(validateText);
       if (!form.reportValidity()) return;
+      // Netlify can return a success page even when it filters a honeypot hit.
+      // Avoid recording a conversion and never focus the hidden field.
+      if (fields.some((field) => field.name === "bot-field" && field.value)) {
+        status.className = "form-status error";
+        status.textContent = "We couldn't send this message. Please try again without autofill or call us.";
+        return;
+      }
 
       const body = new URLSearchParams(new FormData(form)).toString();
       state = "sending";

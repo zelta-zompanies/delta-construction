@@ -2088,6 +2088,16 @@ section {
   .review-carousel { --per: 1; --gap: 1rem; }
   .review-controls .btn-cta { padding: 0.7rem 1.1rem; font-size: 0.85rem; white-space: nowrap; }
 }
+@media (max-width: 480px) {
+  .review-controls { gap: .5rem; }
+  .review-arrow { flex: 0 0 44px; height: 44px; }
+  .review-controls-center { min-width: 0; }
+  .review-controls .btn-cta {
+    white-space: normal;
+    justify-content: center;
+    text-align: center;
+  }
+}
 
 /* Closing call to action on project stories: one white card on mint, copy
    on the left and the quote button plus phone on the right. */
@@ -2105,7 +2115,8 @@ section {
   background: var(--white);
   border-radius: var(--radius);
   box-shadow: var(--shadow-lg);
-  padding: 2.25rem;
+  padding: clamp(1.25rem, 5vw, 2.25rem);
+  min-width: 0;
   max-width: 640px;
 }
 
@@ -2169,7 +2180,7 @@ section {
 
 .form-grid {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 1rem;
 }
 
@@ -2179,8 +2190,24 @@ section {
 
 @media (max-width: 560px) {
   .form-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
+}
+
+.form-extras summary {
+  color: var(--navy);
+  font-weight: 600;
+  font-size: .9rem;
+  cursor: pointer;
+  padding: .65rem 0;
+}
+
+.form-extras[open] summary { margin-bottom: .5rem; }
+.estimate-privacy, #estimate-hint {
+  display: block;
+  margin: .85rem 0 0;
+  color: var(--text-muted);
+  font-size: .875rem;
 }
 
 label {
@@ -2240,6 +2267,7 @@ select {
   font-weight: 600;
   display: none;
 }
+.form-status:not(:empty) { display: block; }
 
 .form-status.success {
   display: block;
@@ -2251,7 +2279,8 @@ select {
   color: #a33030;
 }
 
-/* Quote request form (Contact page) — lean into the accent green */
+/* Leave room above the target for the sticky site navigation. */
+#quote, #quote-form { scroll-margin-top: 6rem; }
 #quote-form {
   border-top: 4px solid var(--accent);
 }
@@ -2342,6 +2371,37 @@ select {
   text-decoration: none;
   border-bottom: 2px solid var(--navy);
   padding-bottom: 2px;
+}
+
+/* Service area guide */
+.area-overview { text-align: center; margin: 2rem auto 0; color: var(--text-muted); }
+.area-overview a { font-weight: 600; }
+.area-guide h1, .area-guide h2 { text-wrap: balance; }
+.area-guide .hero-grid > *, .area-guide .split > * { min-width: 0; }
+.area-guide .card p:last-child { margin-top: auto; padding-top: 1.15rem; font-weight: 600; }
+.area-guide article { scroll-margin-top: 6rem; }
+.area-project {
+  margin: 0;
+  padding: .85rem;
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-lg);
+  background: var(--white);
+}
+.area-project img { border-radius: var(--radius-sm); width: 100%; }
+.area-project a { display: block; text-decoration: none; }
+.area-project span {
+  display: block;
+  padding: 1rem .35rem .25rem;
+  font: 700 1rem/1.5 var(--font-slab);
+}
+.area-project a:hover span { color: var(--accent); text-decoration: underline; }
+.area-tips article + article { padding-top: 1.15rem; margin-top: 1.15rem; border-top: 1px solid #d3dbe4; }
+.area-tips h3 { margin: 0 0 .4rem; }
+.area-tips p { margin: 0; color: var(--text-muted); }
+.area-guide .section-mint .lead { max-width: 44em; }
+@media (max-width: 480px) {
+  .area-guide .hero h1 { font-size: min(9.5vw, 2.4rem); }
+  .area-guide .split { grid-template-columns: minmax(0, 1fr); gap: 1.75rem; }
 }
 
 /* ---------- Projects strip / gallery ---------- */
@@ -2499,52 +2559,15 @@ select {
     padding: 4.5rem 1.25rem 3rem;
   }
 
-  /* Service-area map modal: fill nearly the whole screen with a small,
-     consistent gap on all four sides, and let the map grow to fill it. */
   .project-modal[data-service-modal] .project-modal-panel {
     width: calc(100vw - 28px);
-    max-width: calc(100vw - 28px);
-    height: calc(100vh - 28px);
-    height: calc(100dvh - 28px);
     max-height: calc(100vh - 28px);
     max-height: calc(100dvh - 28px);
     margin: 14px auto;
     border-radius: var(--radius-lg);
-    padding: 3.5rem 1rem 1rem;
-    display: flex;
-    flex-direction: column;
-    overflow: hidden;
+    padding: 3.5rem 1rem 1.25rem;
   }
-
-  .project-modal[data-service-modal] .project-modal-body {
-    display: flex;
-    flex-direction: column;
-    flex: 1 1 auto;
-    min-height: 0;
-  }
-
-  .project-modal[data-service-modal] .service-map-lead {
-    margin-bottom: 0.9rem;
-  }
-
-  /* Map frame flexes to consume all space below the heading/intro. */
-  .project-modal[data-service-modal] .service-map-frame {
-    flex: 1 1 auto;
-    min-height: 0;
-    display: flex;
-  }
-
-  .project-modal[data-service-modal] #service-map {
-    flex: 1 1 auto;
-    width: 100%;
-    height: 100%;
-    min-height: 0;
-  }
-
-  .project-modal[data-service-modal] .service-map-legend {
-    flex: 0 0 auto;
-    margin-top: 0.6rem;
-  }
+  .project-modal[data-service-modal] .service-map-lead { margin-bottom: .9rem; }
 }
 
 @keyframes fadeIn {
@@ -2782,14 +2805,14 @@ body.modal-open {
 
 .contact-grid {
   display: grid;
-  grid-template-columns: 0.85fr 1.15fr;
+  grid-template-columns: minmax(0, .85fr) minmax(0, 1.15fr);
   gap: 2.5rem;
   align-items: start;
 }
 
 @media (max-width: 860px) {
   .contact-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 
@@ -2831,6 +2854,7 @@ body.modal-open {
   margin-top: 3px;
 }
 
+.info-row > div { min-width: 0; overflow-wrap: anywhere; }
 .info-row a {
   font-weight: 700;
   text-decoration: none;
@@ -2898,56 +2922,10 @@ body.modal-open {
   border: 1px solid rgba(4, 26, 46, 0.08);
 }
 
-/* Real basemap (Leaflet) container. */
-#service-map {
-  width: 100%;
-  height: 440px;
-  background: var(--mint);
-}
-
-@media (max-width: 640px) {
-  #service-map {
-    height: 320px;
-  }
-}
-
-/* Quiet the Leaflet chrome to match the site. */
-#service-map.leaflet-container {
-  font-family: inherit;
-}
-
-#service-map .leaflet-control-attribution {
-  font-size: 10px;
-  background: rgba(255, 255, 255, 0.75);
-  color: #7F8B99;
-}
-
-#service-map .leaflet-control-attribution a {
-  color: var(--navy);
-}
-
-#service-map .leaflet-bar a {
-  color: var(--navy);
-}
-
-/* Restrained city labels drawn over the map. */
-.service-city-label {
-  font-family: inherit;
-  font-weight: 700;
-  font-size: 12px;
-  line-height: 1;
-  color: var(--navy);
-  white-space: nowrap;
-  text-shadow:
-    0 0 3px #FAFBFC, 0 0 3px #FAFBFC,
-    0 0 3px #FAFBFC, 0 0 3px #FAFBFC;
-  transform: translate(9px, -6px);
-  pointer-events: none;
-}
-
-.service-city-label.is-hub {
-  font-size: 13px;
-}
+.project-modal[data-service-modal] .project-modal-panel { max-width: 710px; }
+.service-map-frame img { width: 100%; height: auto; max-height: 54vh; object-fit: contain; }
+.service-map-lead a { white-space: nowrap; }
+.service-area-cta p { margin: .6rem 0 0; font-size: .94rem; }
 
 .service-map-legend {
   display: flex;
@@ -2957,26 +2935,6 @@ body.modal-open {
   margin: 1rem 0 0;
   font-size: 0.82rem;
   color: var(--text-muted);
-}
-
-.service-map-legend-swatch {
-  display: inline-block;
-  width: 12px;
-  height: 12px;
-  border-radius: 3px;
-  background: rgba(14, 45, 74, 0.12);
-  border: 1px solid rgba(14, 45, 74, 0.35);
-  flex-shrink: 0;
-}
-
-.service-map-legend-dot {
-  display: inline-block;
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: rgba(14, 45, 74, 0.5);
-  border: 1px solid #ffffff;
-  flex-shrink: 0;
 }
 
 .hours-table {
