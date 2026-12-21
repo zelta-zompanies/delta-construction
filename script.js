@@ -29,24 +29,52 @@ document.addEventListener("DOMContentLoaded", () => {
     el.textContent = new Date().getFullYear();
   });
 
-  // Mobile nav toggle
+  // Main navigation and its native Services disclosure.
+  const siteNav = document.querySelector(".site-nav");
   const toggle = document.querySelector(".nav-toggle");
   const linksWrap = document.querySelector(".nav-links-wrap");
-  if (toggle && linksWrap) {
+  const services = linksWrap?.querySelector(".nav-services");
+  if (siteNav && toggle && linksWrap) {
+    const closeNav = () => {
+      if (services) services.open = false;
+      linksWrap.classList.remove("open");
+      toggle.setAttribute("aria-expanded", "false");
+    };
     toggle.addEventListener("click", () => {
-      const open = linksWrap.classList.toggle("open");
-      toggle.setAttribute("aria-expanded", open ? "true" : "false");
+      if (linksWrap.classList.contains("open")) return closeNav();
+      linksWrap.classList.add("open");
+      toggle.setAttribute("aria-expanded", "true");
     });
-    linksWrap.querySelectorAll("a").forEach((link) => {
-      link.addEventListener("click", () => {
-        linksWrap.classList.remove("open");
-        toggle.setAttribute("aria-expanded", "false");
-      });
+    const dismiss = (event) => {
+      const mobileOpen = linksWrap.classList.contains("open");
+      if (!services?.open && !mobileOpen) return;
+      if (!siteNav.contains(event.target)) closeNav();
+      // On phones, collapsing at focus time shifts the other links out from
+      // under the finger before the click lands. Close after activation instead.
+      else if (!mobileOpen && services?.open && !services.contains(event.target)) services.open = false;
+    };
+    document.addEventListener("click", dismiss);
+    document.addEventListener("focusin", dismiss);
+    linksWrap.addEventListener("click", (event) => {
+      if (event.target.closest("a")) closeNav();
+    });
+    siteNav.addEventListener("keydown", (event) => {
+      if (event.key !== "Escape") return;
+      if (services?.open) {
+        services.open = false;
+        services.querySelector("summary").focus();
+      } else if (linksWrap.classList.contains("open")) {
+        closeNav();
+        toggle.focus();
+      }
+    });
+    window.matchMedia("(max-width: 900px)").addEventListener?.("change", closeNav);
+    window.addEventListener("pageshow", (event) => {
+      if (event.persisted) closeNav();
     });
   }
 
   // Nav bar scroll state (subtle glass -> solid transition)
-  const siteNav = document.querySelector(".site-nav");
   if (siteNav) {
     const updateNavScrollState = () => {
       siteNav.classList.toggle("is-scrolled", window.scrollY > 12);

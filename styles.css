@@ -928,7 +928,8 @@ section {
   padding: 0;
 }
 
-.nav-links a {
+.nav-links a,
+.nav-services summary {
   position: relative;
   text-decoration: none;
   font-weight: 600;
@@ -937,7 +938,8 @@ section {
   padding: 0.4rem 0.1rem;
 }
 
-.nav-links a::after {
+.nav-links > li > a::after,
+.nav-services summary::after {
   content: "";
   position: absolute;
   left: 0;
@@ -949,10 +951,61 @@ section {
   transition: right 0.28s var(--ease);
 }
 
-.nav-links a:hover::after,
-.nav-links a:focus-visible::after,
-.nav-links a[aria-current="page"]::after {
+.nav-links > li > a:hover::after,
+.nav-links > li > a:focus-visible::after,
+.nav-links > li > a[aria-current="page"]::after,
+.nav-services summary:hover::after,
+.nav-services summary:focus-visible::after,
+.nav-services[open] summary::after,
+.nav-services:has([aria-current="page"]) summary::after {
   right: 0;
+}
+
+/* A native disclosure keeps the three service links navigable by keyboard. */
+.nav-services summary {
+  display: flex;
+  align-items: center;
+  gap: .6rem;
+  cursor: pointer;
+  list-style: none;
+}
+
+.nav-services summary::-webkit-details-marker { display: none; }
+.nav-services summary::before {
+  content: "";
+  order: 1;
+  width: .5rem;
+  height: .5rem;
+  border-right: 2px solid currentColor;
+  border-bottom: 2px solid currentColor;
+  transform: translateY(-.12rem) rotate(45deg);
+}
+.nav-services[open] summary::before { transform: translateY(.12rem) rotate(225deg); }
+
+.nav-services-menu {
+  /* Align to Services horizontally and the sticky header's bottom vertically. */
+  position: absolute;
+  top: 100%;
+  width: max-content;
+  margin: 0 0 0 -1rem;
+  padding: .5rem;
+  list-style: none;
+  background: var(--white);
+  border-top: 3px solid var(--accent);
+  border-radius: 0 0 var(--radius-sm) var(--radius-sm);
+  box-shadow: var(--shadow-lg);
+}
+.nav-services-menu a {
+  display: block;
+  padding: .75rem 1rem;
+  border-radius: 6px;
+  color: var(--navy);
+}
+.nav-services-menu a:is(:hover, :focus-visible, [aria-current="page"]) {
+  background: var(--mint);
+  color: var(--accent-dark);
+  outline-color: currentColor;
+  outline-offset: -2px;
 }
 
 /* Get a Quote in the nav is a solid seal-red block that runs the full
@@ -1052,6 +1105,10 @@ section {
     top: 100%;
     left: 0;
     right: 0;
+    max-height: calc(100vh - 100% - var(--call-clearance, 0px));
+    max-height: calc(100dvh - 100% - var(--call-clearance, 0px));
+    overflow-y: auto;
+    overscroll-behavior: contain;
     flex-direction: column;
     align-items: stretch;
     gap: 0;
@@ -1072,14 +1129,32 @@ section {
     gap: 0;
   }
 
-  .nav-links a {
-    display: block;
+  .nav-links > li > a,
+  .nav-services summary {
     padding: 0.9rem 0.25rem;
     border-bottom: 1px solid rgba(255, 255, 255, 0.12);
   }
 
-  .nav-links a::after {
+  .nav-links > li > a { display: block; }
+  .nav-services summary { justify-content: space-between; padding-right: .6rem; }
+  .nav-links > li > a::after,
+  .nav-services summary::after {
     display: none;
+  }
+
+  .nav-services-menu {
+    position: static;
+    width: auto;
+    margin: 0;
+    background: var(--navy-soft);
+    border: 0;
+    border-left: 3px solid var(--accent);
+    border-radius: 0;
+    box-shadow: none;
+  }
+  .nav-services-menu a {
+    padding: .65rem .85rem;
+    color: var(--white);
   }
 
   .nav-cta {
@@ -1088,6 +1163,15 @@ section {
     text-align: center;
     justify-content: center;
   }
+}
+
+/* Keep Get a Quote above the call bar even with Services expanded. */
+@media (max-width: 900px) and (max-height: 660px) {
+  .nav-links-wrap { padding: .25rem 1rem .5rem; }
+  .nav-links > li > a,
+  .nav-services summary { padding-block: .6rem; }
+  .nav-services-menu { padding-block: .15rem; }
+  .nav-cta { margin-top: .4rem; padding-block: .75rem; }
 }
 
 /* ---------- Hero ---------- */
@@ -1310,6 +1394,10 @@ section {
        always fully covers the padding region (no gap) plus the safe-area inset
        for notched phones. */
     padding-bottom: calc(53px + env(safe-area-inset-bottom, 0px));
+  }
+
+  .nav-links-wrap {
+    --call-clearance: calc(54px + env(safe-area-inset-bottom, 0px));
   }
 
   .mobile-call-bar {

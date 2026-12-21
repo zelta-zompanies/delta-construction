@@ -31,8 +31,13 @@ class Page(HTMLParser):
         super().__init__()
         self.refs=[];self.forms=[];self.ids=[];self.canonicals=[];self.social=[]
         self.in_form=False;self.controls=[];self.status=False;self.scripts=[]
+        self.in_services=False;self.services=[];self.current_services=[]
     def handle_starttag(self,tag,attrs):
         d=dict(attrs)
+        if tag=='details' and d.get('class')=='nav-services':self.in_services=True
+        if self.in_services and tag=='a':
+            self.services.append(d.get('href'))
+            if d.get('aria-current')=='page':self.current_services.append(d.get('href'))
         if tag=='link' and d.get('rel')=='canonical':self.canonicals.append(d.get('href'))
         if tag=='meta' and d.get('property')=='og:url':self.social.append(d.get('content'))
         if 'id' in d:self.ids.append(d['id'])
@@ -47,6 +52,7 @@ class Page(HTMLParser):
             if 'form-status' in d.get('class','').split() and d.get('role')=='status':self.status=True
     def handle_endtag(self,tag):
         if tag=='form':self.in_form=False
+        if tag=='details':self.in_services=False
 
 def check_landing(page,doc):
     def require(valid,reason):
@@ -76,6 +82,10 @@ def check_landing(page,doc):
 expected_urls=set()
 for p in SITE.glob('*.html'):
     s=p.read_text(encoding='utf-8');doc=Page();doc.feed(s)
+    if len(doc.services)!=len(LANDINGS) or set(doc.services)!={'/'+Path(x).stem for x in LANDINGS}:
+        errors.append(f'{p.name}: missing or duplicate Services menu links')
+    if doc.current_services!=(['/'+p.stem] if p.name in LANDINGS else []):
+        errors.append(f'{p.name}: incorrect active Services link')
     if p.name not in ('404.html', 'draft-bathroom-renovation-cost.html'):
         slug=p.stem if p.name in POLICIES or p.name in LANDINGS or p.stem=='warfield-house-renovation' else p.name
         url='https://creedconstructionco.com/' + ('' if p.stem=='index' else slug)

@@ -89,18 +89,28 @@
           <img class="btn-seal-wax" src="assets/logo/creed-seal-ring.png" width="192" height="192" alt="" />
         </span>
       </a>
-      <button class="nav-toggle" aria-label="Toggle menu" aria-expanded="false">
+      <button class="nav-toggle" type="button" aria-label="Toggle menu" aria-controls="main-nav" aria-expanded="false">
         <span></span><span></span><span></span>
       </button>
-      <div class="nav-links-wrap">
+      <nav class="nav-links-wrap" id="main-nav" aria-label="Main">
         <ul class="nav-links">
+          <li>
+            <details class="nav-services">
+              <summary>Services</summary>
+              <ul class="nav-services-menu">
+                <li><a href="/memphis-remodeling">Home Remodeling</a></li>
+                <li><a href="/kitchen-remodeling-memphis">Kitchen Remodeling</a></li>
+                <li><a href="/bathroom-remodeling-memphis">Bathroom Remodeling</a></li>
+              </ul>
+            </details>
+          </li>
           <li><a href="/about.html" aria-current="page">About Us</a></li>
           <li><a href="/projects.html">Projects</a></li>
           <li><a href="/gallery.html">Gallery</a></li>
           <li><a href="/keep-up.html">Keep Up with Creed</a></li>
         </ul>
         <a class="btn btn-primary nav-cta" href="/contact.html">Get a Quote</a>
-      </div>
+      </nav>
     </div>
   </header>
 
