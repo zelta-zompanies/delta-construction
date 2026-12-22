@@ -40,7 +40,14 @@ async function visit(query='', options={}) {
     head:{append:node=>{
       if(node.tag!=='script') return;
       loads.push([node.src,location.href]);assert.equal(node.referrerPolicy,'no-referrer');
-      if(node.src==='/ads-tracking.js') vm.runInContext(ads,ctx);
+      if(node.src==='/ads-tracking.js') {
+        if(options.helper==='error') return node.onerror(new Error('phone helper unavailable'));
+        if(options.helper==='late') {
+          handlers.finishPhoneLoad=()=>{vm.runInContext(ads,ctx);node.onload()};
+          return;
+        }
+        vm.runInContext(ads,ctx);
+      }
       else assert.match(node.src,/^https:\/\/www\.googletagmanager\.com\/gtag\/js\?id=G-/);
       node.onload();
     }}
@@ -58,7 +65,7 @@ async function visit(query='', options={}) {
     assert.equal(commands().filter(([k,d])=>k==='config'&&d.startsWith('G-')).length,1);
     assert.doesNotMatch(JSON.stringify(commands())+location.href,/sensitive|@|%40|9012221111|facebook\.com\.evil|utm_term|fbclid/i);
   }
-  return {commands,ga,window,ctx,loads,requests,tel,number,location,store,attach};
+  return {commands,ga,window,ctx,loads,requests,tel,number,location,store,attach,finishPhoneLoad:handlers.finishPhoneLoad};
 }
 async function formTest(outcome, formName, {slug, campaign, gpc=false}={}) {
   const base = slug || (formName === 'quote' ? 'index' : 'contact');
@@ -120,10 +127,26 @@ async function formTest(outcome, formName, {slug, campaign, gpc=false}={}) {
     {policy:{...us,eligible:false}},{failure:true},{race:true},{noHistory:true},{noCanonical:true},{path:'/sensitive'}]){
     const v=await visit('?q=sensitive',o);assert.equal(v.ga,undefined);assert.equal(v.loads.length,0);assert.equal(v.window.deltaMeasurement.enabled(),false);
   }
-  for(const [source,medium,campaign] of [['google','cpc','search'],['google','organic','gbp'],['instagram','social','portfolio'],['facebook','paid_social','before_and_after']]){
+  for(const [source,medium,campaign] of [['google','cpc','search'],['google','organic','gbp'],['instagram','social','portfolio'],['facebook','paid_social','before_and_after'],
+    ...['instagram','facebook'].flatMap(s=>['millington_doorway','kitchen_walkthrough','bathroom_walkthrough'].map(c=>[s,'social',c]))]){
     const q='?utm_source='+source+'&utm_medium='+medium+'&utm_campaign='+campaign;
     const v=await visit(q+'&email=sensitive%40example.test&utm_term=sensitive#quote-form',{ref:'https://www.google.com/search?q=sensitive'});
     assert.equal(v.ga.page_location,origin+'/contact.html'+q);assert.equal(v.ga.page_referrer,'https://www.google.com/');assert.equal(v.location.hash,'#quote-form');
+  }
+  for (const helper of ['error','late','opt-out-while-loading']){
+    const url='?utm_source=google&utm_medium=organic&utm_campaign=gbp';
+    const v=await visit(url,{helper:helper==='error'?'error':'late'});
+    assert.equal(v.ga.page_location,origin+'/contact.html'+url);
+    assert.equal(v.attach().get('lead_source'),'Google Business Profile');
+    assert.equal(v.loads.filter(([src])=>src.includes('googletagmanager.com')).length,1);
+    const cb=v.commands().find(c=>c[2]?.phone_conversion_callback)[2].phone_conversion_callback;
+    cb('555-555-0123','5555550123');
+    assert.equal(v.tel.href,'tel:9015684128');
+    if (helper==='opt-out-while-loading') v.window.deltaMeasurement.optOut();
+    v.finishPhoneLoad?.();
+    await pause();
+    assert.equal(v.tel.href,helper==='late'?'tel:5555550123':'tel:9015684128');
+    if (helper==='opt-out-while-loading') assert.equal(v.attach().size,0);
   }
   for(const ref of ['https://www.facebook.com.evil.test/', 'https://sensitive@google.com/',origin+'/contact','https://google.com:999/','malformed']){
     const v=await visit('?utm_source=google&utm_medium=organic&utm_campaign=sensitive&utm_term=sensitive&gclid=9012221111&fbclid=sensitive#sensitive',{ref});

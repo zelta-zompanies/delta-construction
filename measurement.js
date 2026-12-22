@@ -119,6 +119,7 @@
     "search", "brand", "smart", "local_services", "memphis", "creed_construction",
     "home_remodeling", "home_renovation", "kitchen_remodel", "bathroom_remodel",
     "rental_turns", "investors", "before_and_after", "portfolio", "profile", "social",
+    "millington_doorway", "kitchen_walkthrough", "bathroom_walkthrough",
   ]);
   const referralHosts = new Set([
     "google.com", "www.google.com", "maps.google.com", "bing.com", "www.bing.com",
@@ -246,15 +247,25 @@
     // the recognized referring origin. Do not override Ads auto-tagging.
     raw("set", { page_location: cleanLocation, page_referrer: "" });
     raw("config", ga, { ...restrictions, page_location: cleanLocation, page_referrer: referralOrigin() });
+    // A blocked or slow phone helper must not discard an eligible visit.
+    // Only the number replacement needs to wait for the helper.
+    const phoneReady = window.deltaAds ? Promise.resolve() :
+      load("/ads-tracking.js").catch(() => { /* Retain the original phone number. */ });
     raw("config", "AW-18296392613", restrictions);
     raw("config", "AW-18296392613/3oxPCMnd4bsdEKWXs5RE", {
       ...restrictions,
       phone_conversion_number: "9015684128",
-      phone_conversion_callback: (formatted, mobile) => window.deltaAds?.replacePhone(formatted, mobile),
+      phone_conversion_callback: (formatted, mobile) => {
+        if (!enabled()) return;
+        const replace = () => {
+          if (enabled()) window.deltaAds?.replacePhone(formatted, mobile);
+        };
+        if (window.deltaAds) replace();
+        else phoneReady.then(replace);
+      },
     });
     render();
     try {
-      if (!window.deltaAds) await load("/ads-tracking.js");
       if (enabled()) await load(`https://www.googletagmanager.com/gtag/js?id=${ga}`);
     } catch { /* Forms and real phone numbers continue when tags are blocked. */ }
   };

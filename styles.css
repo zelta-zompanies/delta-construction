@@ -1877,7 +1877,7 @@ section {
 /* The SDK sizes the plugin from its container element's width, so .fb-page
    must span the full card — a shrink-to-fit width makes Facebook render a
    narrow iframe with cropped posts and dead space beside it. */
-.fb-feed-embed .fb-page {
+.fb-feed-embed .fb-page:not([hidden]) {
   display: block;
   width: 100%;
 }
